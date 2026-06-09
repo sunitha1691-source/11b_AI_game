@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Visual Memory Challenge — Ms. Sunitha</title>
+<link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --pink: #e91e8c;
+  --pink-light: #f48cc8;
+  --pink-pale: #fce4f3;
+  --violet: #7c3aed;
+  --violet-light: #a78bfa;
+  --violet-pale: #ede9fe;
+  --violet-dark: #4c1d95;
+  --grad: linear-gradient(135deg, #7c3aed 0%, #e91e8c 100%);
+  --grad-soft: linear-gradient(135deg, #ede9fe 0%, #fce4f3 100%);
+  --white: #ffffff;
+  --text: #1e1b2e;
+  --text-muted: #6b5f8a;
+  --radius: 18px;
+  --shadow: 0 8px 32px rgba(124,58,237,0.18);
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'Nunito',sans-serif; background:var(--grad-soft); min-height:100vh; color:var(--text); overflow-x:hidden; }
+body::before { content:''; position:fixed; inset:0; background: radial-gradient(circle at 15% 20%,rgba(124,58,237,0.12) 0%,transparent 45%), radial-gradient(circle at 85% 80%,rgba(233,30,140,0.12) 0%,transparent 45%); pointer-events:none; z-index:0; }
+.page { position:relative; z-index:1; min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:20px; }
+.header-band { background:var(--grad); color:white; text-align:center; padding:14px 24px 10px; position:fixed; top:0; left:0; right:0; z-index:100; box-shadow:0 4px 20px rgba(124,58,237,0.3); }
+.header-band h1 { font-family:'Quicksand',sans-serif; font-size:1.25rem; font-weight:700; letter-spacing:0.5px; }
+.header-band p { font-size:0.75rem; opacity:0.85; margin-top:2px; }
+.card { background:var(--white); border-radius:var(--radius); box-shadow:var(--shadow); padding:36px 32px; width:100%; max-width:660px; margin-top:70px; border:1.5px solid rgba(124,58,237,0.12); animation:fadeInUp 0.5s ease; }
+@keyframes fadeInUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+.screen { display:none; }
+.screen.active { display:block; }
+
+/* Registration */
+.reg-title { text-align:center; margin-bottom:24px; }
+.reg-title .icon-wrap { width:72px; height:72px; border-radius:50%; background:var(--grad); display:flex; align-items:center; justify-content:center; margin:0 auto 14px; font-size:2rem; }
+.reg-title h2 { font-family:'Quicksand',sans-serif; font-size:1.6rem; font-weight:700; color:var(--violet); }
+.reg-title p { color:var(--text-muted); font-size:0.9rem; margin-top:4px; }
+.field { margin-bottom:18px; }
+.field label { display:block; font-size:0.85rem; font-weight:700; color:var(--violet); margin-bottom:6px; }
+.field input { width:100%; padding:11px 14px; border:1.5px solid rgba(124,58,237,0.25); border-radius:10px; font-family:'Nunito',sans-serif; font-size:0.95rem; color:var(--text); outline:none; transition:border-color 0.2s; background:var(--white); }
+.field input:focus { border-color:var(--violet); box-shadow:0 0 0 3px rgba(124,58,237,0.1); }
+.rules-box { background:var(--grad-soft); border-radius:12px; padding:14px 18px; margin-bottom:22px; border:1px solid rgba(124,58,237,0.15); font-size:0.85rem; color:var(--text-muted); line-height:1.7; }
+.rules-box strong { color:var(--violet); }
+.btn-primary { width:100%; padding:13px; background:var(--grad); color:white; font-family:'Quicksand',sans-serif; font-size:1rem; font-weight:700; letter-spacing:0.5px; border:none; border-radius:12px; cursor:pointer; transition:transform 0.15s,box-shadow 0.15s; box-shadow:0 4px 16px rgba(233,30,140,0.3); }
+.btn-primary:hover { transform:translateY(-2px); box-shadow:0 8px 24px rgba(233,30,140,0.4); }
+.btn-primary:active { transform:scale(0.98); }
+
+/* Countdown */
+#countdownScreen { text-align:center; }
+#countdownNum { font-family:'Quicksand',sans-serif; font-size:7rem; font-weight:700; background:var(--grad); -webkit-background-clip:text; -webkit-text-fill-color:transparent; animation:pulse 1s infinite; }
+@keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.15)} }
+
+/* Progress */
+.progress-wrap { display:flex; align-items:center; gap:10px; margin-bottom:18px; }
+.progress-bar-outer { flex:1; height:10px; background:var(--violet-pale); border-radius:99px; overflow:hidden; }
+.progress-bar-inner { height:100%; border-radius:99px; background:var(--grad); transition:width 0.4s ease; }
+.progress-label { font-size:0.8rem; font-weight:700; color:var(--violet); white-space:nowrap; }
+
+/* Q Header */
+.q-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:14px; }
+.q-num { font-size:0.85rem; font-weight:700; color:var(--text-muted); background:var(--violet-pale); padding:4px 12px; border-radius:99px; }
+.q-cat { font-size:0.75rem; font-weight:700; color:var(--pink); background:var(--pink-pale); padding:4px 12px; border-radius:99px; }
+.timer-pill { display:flex; align-items:center; gap:5px; font-size:0.9rem; font-weight:800; padding:4px 14px; border-radius:99px; transition:background 0.3s,color 0.3s; }
+.timer-pill.normal { background:var(--violet-pale); color:var(--violet); }
+.timer-pill.urgent { background:#fde8ef; color:var(--pink); animation:blink 0.5s infinite; }
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.5} }
+
+/* Image Stage */
+.img-stage { width:100%; height:260px; border-radius:14px; overflow:hidden; position:relative; margin-bottom:18px; border:2px solid rgba(124,58,237,0.2); background:white; display:flex; align-items:center; justify-content:center; }
+.img-stage svg { max-width:100%; max-height:100%; }
+.img-overlay { position:absolute; inset:0; background:rgba(237,233,254,0.97); display:flex; align-items:center; justify-content:center; flex-direction:column; gap:10px; border-radius:14px; }
+.img-overlay .eye-icon { font-size:3rem; }
+.img-overlay p { font-size:0.9rem; font-weight:700; color:var(--violet); }
+
+/* MCQ */
+.mcq-question { font-size:1rem; font-weight:700; color:var(--text); margin-bottom:14px; line-height:1.55; padding:10px 14px; background:var(--grad-soft); border-radius:10px; border-left:4px solid var(--violet); }
+.options-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px; }
+.opt-btn { padding:11px 10px; background:var(--violet-pale); border:2px solid transparent; border-radius:12px; font-family:'Nunito',sans-serif; font-size:0.88rem; font-weight:600; color:var(--violet-dark); cursor:pointer; text-align:left; transition:all 0.15s; }
+.opt-btn:hover:not(:disabled) { background:white; border-color:var(--violet-light); transform:translateY(-1px); box-shadow:0 4px 12px rgba(124,58,237,0.15); }
+.opt-btn.correct { background:#edfdf5; border-color:#22c55e; color:#14532d; }
+.opt-btn.wrong { background:#fde8ef; border-color:var(--pink); color:#881337; }
+.opt-btn:disabled { cursor:default; }
+.feedback-bar { text-align:center; padding:10px; border-radius:10px; font-weight:700; font-size:0.9rem; margin-bottom:14px; display:none; }
+.feedback-bar.correct-fb { background:#edfdf5; color:#14532d; }
+.feedback-bar.wrong-fb { background:#fde8ef; color:#881337; }
+
+/* Results */
+.result-header { text-align:center; margin-bottom:22px; }
+.score-ring-wrap { position:relative; width:140px; height:140px; margin:0 auto 14px; }
+.score-center { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+.score-pct { font-family:'Quicksand',sans-serif; font-size:2rem; font-weight:700; color:var(--violet); }
+.score-label { font-size:0.72rem; color:var(--text-muted); font-weight:700; }
+.rank-badge { display:inline-flex; align-items:center; gap:8px; padding:8px 20px; border-radius:99px; background:var(--grad); color:white; font-family:'Quicksand',sans-serif; font-weight:700; font-size:1rem; margin-bottom:8px; box-shadow:0 4px 16px rgba(233,30,140,0.3); animation:popIn 0.4s 0.2s both cubic-bezier(.34,1.56,.64,1); }
+@keyframes popIn { from{transform:scale(0.8);opacity:0} to{transform:scale(1);opacity:1} }
+.stats-row { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin-bottom:20px; }
+.stat-card { background:var(--grad-soft); border-radius:12px; padding:12px 8px; text-align:center; }
+.stat-card .val { font-size:1.4rem; font-weight:800; font-family:'Quicksand',sans-serif; color:var(--violet); }
+.stat-card .lbl { font-size:0.72rem; color:var(--text-muted); font-weight:600; margin-top:2px; }
+.analysis-title { font-size:1rem; font-weight:800; color:var(--violet); margin-bottom:12px; }
+.mistake-item { display:flex; gap:12px; align-items:flex-start; background:var(--grad-soft); border-radius:12px; padding:12px; margin-bottom:10px; border-left:4px solid var(--pink); }
+.mistake-img-wrap { width:64px; height:50px; border-radius:8px; overflow:hidden; flex-shrink:0; background:white; display:flex; align-items:center; justify-content:center; border:1px solid rgba(124,58,237,0.15); }
+.mistake-img-wrap svg { width:56px; height:44px; }
+.mistake-details { flex:1; }
+.mistake-q { font-size:0.8rem; font-weight:700; color:var(--text); margin-bottom:5px; }
+.mistake-ans { display:flex; gap:8px; flex-wrap:wrap; }
+.tag { font-size:0.72rem; font-weight:700; padding:2px 8px; border-radius:99px; }
+.tag.your { background:#fde8ef; color:#881337; }
+.tag.right { background:#edfdf5; color:#14532d; }
+.mistakes-scroll { max-height:240px; overflow-y:auto; padding-right:4px; }
+.mistakes-scroll::-webkit-scrollbar { width:4px; }
+.mistakes-scroll::-webkit-scrollbar-track { background:var(--violet-pale); border-radius:99px; }
+.mistakes-scroll::-webkit-scrollbar-thumb { background:var(--violet-light); border-radius:99px; }
+.cert-btn { width:100%; padding:12px; margin-top:10px; background:white; color:var(--violet); border:2px solid var(--violet-light); border-radius:12px; cursor:pointer; font-family:'Quicksand',sans-serif; font-size:0.95rem; font-weight:700; transition:all 0.15s; }
+.cert-btn:hover { background:var(--violet-pale); }
+
+/* Category chip colours */
+.cat-logo { background:#fef3c7; color:#92400e; }
+.cat-tech { background:#dbeafe; color:#1e40af; }
+.cat-econ { background:#d1fae5; color:#065f46; }
+.cat-brand { background:#fce7f3; color:#9d174d; }
+.cat-ai { background:#ede9fe; color:#4c1d95; }
+</style>
+</head>
+<body>
+
+<div class="header-band">
+  <h1>🧠 Visual Memory Challenge — Grade 11</h1>
+  <p>Conducted by Ms. Sunitha &nbsp;|&nbsp; Class 11 Computer Science</p>
+</div>
+
+<div class="page">
+<div class="card" id="mainCard">
+
+  <!-- SCREEN 1: REGISTRATION -->
+  <div class="screen active" id="regScreen">
+    <div class="reg-title">
+      <div class="icon-wrap">🧠</div>
+      <h2>Visual Memory Challenge</h2>
+      <p>Logos · Tech · AI · Economics · Brands — Can you recall what you saw?</p>
+    </div>
+    <div class="rules-box">
+      <strong>📋 How to Play:</strong><br>
+      A complex image (logo, chart, diagram or symbol) flashes for <strong>3 seconds</strong>.
+      It disappears — then you have <strong>5 seconds</strong> to answer from memory.
+      30 questions · 1 mark each · Categories: Company Logos, Tech Concepts, AI Brands, Economics & Finance.
+    </div>
+    <div class="field"><label>Your Full Name</label><input type="text" id="studentName" placeholder="Enter your full name"/></div>
+    <div class="field"><label>Class &amp; Section</label><input type="text" id="studentClass" placeholder="e.g. 11 - A"/></div>
+    <div class="field"><label>Roll Number</label><input type="text" id="studentRoll" placeholder="e.g. 21"/></div>
+    <button class="btn-primary" onclick="startGame()">🚀 Start Memory Challenge</button>
+  </div>
+
+  <!-- SCREEN 2: COUNTDOWN -->
+  <div class="screen" id="countdownScreen">
+    <div style="text-align:center;padding:40px 20px;">
+      <p style="font-size:1rem;color:var(--text-muted);margin-bottom:20px;font-weight:600;">Get Ready — Look carefully and memorise!</p>
+      <div id="countdownNum">3</div>
+      <p style="font-size:0.9rem;color:var(--text-muted);margin-top:16px;">The image will only be shown for 3 seconds!</p>
+    </div>
+  </div>
+
+  <!-- SCREEN 3: QUESTION -->
+  <div class="screen" id="questionScreen">
+    <div class="progress-wrap">
+      <div class="progress-bar-outer"><div class="progress-bar-inner" id="progressBar" style="width:0%"></div></div>
+      <span class="progress-label" id="progressLabel">0/30</span>
+    </div>
+    <div class="q-header">
+      <span class="q-num" id="qNum">Q 1 of 30</span>
+      <span class="q-cat" id="qCat">Logo</span>
+      <span class="timer-pill normal" id="timerPill">⏱ 5</span>
+    </div>
+    <div class="img-stage" id="imgStage">
+      <div id="imgSvgWrap" style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;"></div>
+      <div class="img-overlay" id="imgOverlay">
+        <span class="eye-icon">👁️</span>
+        <p id="overlayText">What did you see?</p>
+      </div>
+    </div>
+    <div id="mcqArea" style="display:none;">
+      <div class="mcq-question" id="mcqQuestion"></div>
+      <div class="options-grid" id="optionsGrid"></div>
+      <div class="feedback-bar" id="feedbackBar"></div>
+      <button class="btn-primary" id="nextBtn" style="display:none;" onclick="nextQuestion()">Next →</button>
+    </div>
+  </div>
+
+  <!-- SCREEN 4: RESULTS -->
+  <div class="screen" id="resultScreen">
+    <div class="result-header">
+      <div class="score-ring-wrap">
+        <canvas id="ringCanvas" width="140" height="140"></canvas>
+        <div class="score-center"><span class="score-pct" id="scorePct">0%</span><span class="score-label">SCORE</span></div>
+      </div>
+      <div class="rank-badge" id="rankBadge">🏆 Memory Legend</div>
+      <div style="color:var(--text-muted);font-size:0.85rem;margin-top:4px;" id="studentInfo2"></div>
+    </div>
+    <div class="stats-row">
+      <div class="stat-card"><div class="val" id="rCorrect">0</div><div class="lbl">✅ Correct</div></div>
+      <div class="stat-card"><div class="val" id="rWrong">0</div><div class="lbl">❌ Wrong</div></div>
+      <div class="stat-card"><div class="val" id="rScore">0/30</div><div class="lbl">🎯 Score</div></div>
+    </div>
+    <div id="mistakeSection">
+      <div class="analysis-title">🔍 Mistake Analysis</div>
+      <div class="mistakes-scroll" id="mistakesList"></div>
+    </div>
+    <div id="perfectMsg" style="display:none;text-align:center;padding:16px;background:var(--grad-soft);border-radius:12px;color:var(--violet);font-weight:700;font-size:1rem;margin-bottom:14px;">
+      🌟 Perfect Score! Outstanding visual memory — you identified every logo, brand and concept!
+    </div>
+    <button class="cert-btn" onclick="printCertificate()">🎓 Print Certificate</button>
+    <button class="btn-primary" onclick="restartGame()" style="margin-top:10px;">🔄 Try Again</button>
+  </div>
+
+</div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════════
+//  SVG LOGO / IMAGE DEFINITIONS
+// ═══════════════════════════════════════════════════════════════════
+
+const SVG = {
+
+apple: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+  <rect width="200" height="200" fill="#f5f5f7"/>
+  <path d="M130 65c-8 0-14 4-18 4s-11-4-19-4c-14 0-28 12-28 34 0 20 13 44 28 44 7 0 11-4 19-4s12 4 20 4c16 0 27-24 27-24s-15-6-15-22c0-14 12-20 12-20s-9-12-26-12zm-8-22c4-5 7-11 6-17-6 0-13 4-17 9-4 5-7 11-6 17 6 0 13-4 17-9z" fill="#1d1d1f"/>
+  <text x="100" y="178" text-anchor="middle" font-size="13" fill="#86868b" font-family="Helvetica,Arial" font-weight="500" letter-spacing="2">APPLE</text>
+</svg>`,
+
+samsung: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+  <rect width="200" height="200" fill="#1428A0"/>
+  <text x="100" y="116" text-anchor="middle" font-size="28" fill="white" font-family="Helvetica,Arial" font-weight="700" letter-spacing="1">SAMSUNG</text>
+</svg>`,
+
+amazon: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+  <rect width="200" height="200" fill="white"/>
+  <text x="100" y="98" text-anchor="middle" font-size="32" fill="#232F3E" font-family="Arial" font-weight="800">amazon</text>
+  <path d="M55 115 Q100 138 145 115" stroke="#FF9900" stroke-width="5" fill="none" stroke-linecap="round"/>
+  <polygon points="141,108 148,116 135,118" fill="#FF9900"/>
+</svg>`,
+
+honda: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+  <rect width="200" height="200" fill="#CC0000"/>
+  <rect x="50" y="65" width="100" height="70" rx="8" fill="white"/>
+  <text x="100" y="115" text-anchor="middle" font-size="52" fill="#CC0000" font-family="Arial" font-weight="900">H</text>
+  <text x="100" y="172" text-anchor="middle" font-size="14" fill="white" font-family="Arial" font-weight="700" letter-spacing="3">HONDA</text>
+</svg>`,
+
+tata: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+  <rect width="200" height="200" fill="#00529B"/>
+  <ellipse cx="100" cy="90" rx="55" ry="35" fill="none" stroke="white" stroke-width="6"/>
+  <line x1="100" y1="55" x2="100" y2="125" stroke="white" stroke-width="6"/>
+  <text x="100" y="165" text-anchor="middle" font-size="22" fill="white" font-family="Arial" font-weight="800" letter-spacing="5">TATA</text>
+</svg>`,
+
+audi: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+  <rect width="200" height="200" fill="white"/>
+  <circle cx="52" cy="100" r="32" fill="none" stroke="#BB0A21" stroke-width="8"/>
+  <circle cx="84" cy="100" r="32" fill="none" stroke="#BB0A21" stroke-width="8"/>
+  <circle cx="116" cy="100" r="32" fill="none" stroke="#BB0A21" stroke-width="8"/>
+  <circle cx="148" cy="100" r="32" fill="none" stroke="#BB0A21" stroke-width="8"/>
+  <text x="100" y="158" text-anchor="middle" font-size="14" fill="#333" font-family="Arial" font-weight="700" letter-spacing="5">AUDI</text>
+</svg>`,
+
+chatgpt: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+  <rect width="200" height="200" fill="#10a37f"/>
+  <path d="M100 45 C75 45 55 62 55 85 C45 90 38 100 38 112 C38 128 50 140 65 143 C67 158 80 168 95 168 C100 168 105 167 109 165 C113 172 120 177 128 177 C142 177 153 165 153 150 C153 148 153 146 152 144 C162 139 168 128 168 116 C168 100 157 87 143 84 C143 63 123 45 100 45Z" fill="white" opacity="0.9"/>
+  <path d="M85 95 L115 95 L115 125 L85 125Z" fill="#10a37f" opacity="0.3"/>
+  <text x="100" y="173" text-anchor="middle" font-size="10" fill="white" font-family="Arial" font-weight="700" letter-spacing="1">ChatGPT</text>
+</svg>`,
+
+claude: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+  <rect width="200" height="200" fill="#f5f0eb"/>
+  <circle cx="100" cy="90" r="46" fill="#cc785c"/>
+  <circle cx="100" cy="90" r="38" fill="#d4845a"/>
+  <ellipse cx="100" cy="90" rx="22" ry="28" fill="#c4622c"/>
+  <circle cx="86" cy="80" r="5" fill="white" opacity="0.6"/>
+  <text x="100" y="162" text-anchor="middle" font-size="16" fill="#5a3825" font-family="Georgia,serif" font-weight="700" letter-spacing="2">Claude</text>
+  <text x="100" y="178" text-anchor="middle" font-size="9" fill="#9a7060" font-family="Arial" letter-spacing="1">by Anthropic</text>
+</svg>`,
+
+google: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+  <rect width="200" height="200" fill="white"/>
+  <text x="40" y="118" font-size="70" font-family="Arial" font-weight="700" fill="#4285F4">G</text>
+  <text x="88" y="118" font-size="70" font-family="Arial" font-weight="700" fill="#EA4335">o</text>
+  <text x="130" y="118" font-size="70" font-family="Arial" font-weight="700" fill="#FBBC04">o</text>
+  <text x="40" y="168" font-size="70" font-family="Arial" font-weight="700" fill="#34A853">g</text>
+  <text x="82" y="168" font-size="70" font-family="Arial" font-weight="700" fill="#EA4335">l</text>
+  <text x="100" y="168" font-size="70" font-family="Arial" font-weight="700" fill="#4285F4">e</text>
+</svg>`,
+
+microsoft: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+  <rect width="200" height="200" fill="white"/>
+  <rect x="45" y="45" width="50" height="50" fill="#F35325"/>
+  <rect x="105" y="45" width="50" height="50" fill="#81BC06"/>
+  <rect x="45" y="105" width="50" height="50" fill="#05A6F0"/>
+  <rect x="105" y="105" width="50" height="50" fill="#FFBA08"/>
+  <text x="100" y="185" text-anchor="middle" font-size="12" fill="#737373" font-family="Segoe UI,Arial" font-weight="600" letter-spacing="0.5">Microsoft</text>
+</svg>`,
+
+intel: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+  <rect width="200" height="200" fill="white"/>
+  <ellipse cx="100" cy="100" rx="75" ry="65" fill="#0071C5"/>
+  <text x="100" y="115" text-anchor="middle" font-size="34" fill="white" font-family="Arial" font-weight="900" font-style="italic">intel</text>
+  <text x="100" y="185" text-anchor="middle" font-size="10" fill="#0071C5" font-family="Arial" letter-spacing="1">Processor Brand</text>
+</svg>`,
+
+nvidia: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+  <rect width="200" height="200" fill="#1a1a1a"/>
+  <polygon points="30,140 30,75 75,40 170,40 170,75 80,75 80,140" fill="#76B900"/>
+  <polygon points="80,75 170,75 170,140 80,140" fill="#76B900" opacity="0.5"/>
+  <text x="100" y="178" text-anchor="middle" font-size="16" fill="#76B900" font-family="Arial" font-weight="900" letter-spacing="3">NVIDIA</text>
+</svg>`,
+
+wifi: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+  <rect width="200" height="200" fill="#f0f4ff"/>
+  <path d="M100 155 a5 5 0 1 1 0.01 0" fill="#1a73e8"/>
+  <path d="M75 132 Q100 110 125 132" stroke="#1a73e8" stroke-width="8" fill="none" stroke-linecap="round"/>
+  <path d="M55 112 Q100 78 145 112" stroke="#1a73e8" stroke-width="8" fill="none" stroke-linecap="round" opacity="0.7"/>
+  <path d="M35 92 Q100 46 165 92" stroke="#1a73e8" stroke-width="8" fill="none" stroke-linecap="round" opacity="0.4"/>
+  <text x="100" y="185" text-anchor="middle" font-size="11" fill="#555" font-family="Arial" font-weight="600" letter-spacing="2">Wi-Fi SIGNAL</text>
+</svg>`,
+
+usb: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+  <rect width="200" height="200" fill="white"/>
+  <rect x="85" y="30" width="30" height="60" rx="4" fill="#0064bd"/>
+  <line x1="100" y1="90" x2="100" y2="155" stroke="#0064bd" stroke-width="7"/>
+  <line x1="100" y1="120" x2="60" y2="100" stroke="#0064bd" stroke-width="6"/>
+  <circle cx="60" cy="100" r="10" fill="#0064bd"/>
+  <line x1="100" y1="135" x2="140" y2="115" stroke="#0064bd" stroke-width="6"/>
+  <rect x="128" y="107" width="20" height="14" rx="2" fill="#0064bd"/>
+  <circle cx="100" cy="165" r="10" fill="#0064bd"/>
+  <text x="100" y="192" text-anchor="middle" font-size="10" fill="#0064bd" font-family="Arial" font-weight="700" letter-spacing="2">USB SYMBOL</text>
+</svg>`,
+
+bluetooth: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+  <rect width="200" height="200" fill="#f0f0ff"/>
+  <path d="M100 40 L100 160 L130 130 L80 90 L130 70 Z" stroke="#0082FC" stroke-width="8" fill="none" stroke-linejoin="round"/>
+  <line x1="100" y1="40" x2="130" y2="70" stroke="#0082FC" stroke-width="8" stroke-linecap="round"/>
+  <text x="100" y="185" text-anchor="middle" font-size="11" fill="#0082FC" font-family="Arial" font-weight="700" letter-spacing="1">BLUETOOTH</text>
+</svg>`,
+
+qrcode: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+  <rect width="200" height="200" fill="white"/>
+  <rect x="30" y="30" width="60" height="60" rx="4" fill="none" stroke="#222" stroke-width="5"/>
+  <rect x="42" y="42" width="36" height="36" fill="#222"/>
+  <rect x="110" y="30" width="60" height="60" rx="4" fill="none" stroke="#222" stroke-width="5"/>
+  <rect x="122" y="42" width="36" height="36" fill="#222"/>
+  <rect x="30" y="110" width="60" height="60" rx="4" fill="none" stroke="#222" stroke-width="5"/>
+  <rect x="42" y="122" width="36" height="36" fill="#222"/>
+  <rect x="110" y="110" width="10" height="10" fill="#222"/>
+  <rect x="127" y="110" width="10" height="10" fill="#222"/>
+  <rect x="144" y="110" width="10" height="10" fill="#222"/>
+  <rect x="161" y="110" width="10" height="10" fill="#222"/>
+  <rect x="110" y="127" width="10" height="10" fill="#222"/>
+  <rect x="144" y="127" width="10" height="10" fill="#222"/>
+  <rect x="110" y="144" width="10" height="10" fill="#222"/>
+  <rect x="127" y="144" width="10" height="10" fill="#222"/>
+  <rect x="161" y="144" width="10" height="10" fill="#222"/>
+  <rect x="127" y="161" width="10" height="10" fill="#222"/>
+  <rect x="144" y="161" width="10" height="10" fill="#222"/>
+  <text x="100" y="192" text-anchor="middle" font-size="9" fill="#555" font-family="Arial" font-weight="600" letter-spacing="1">QR CODE PATTERN</text>
+</svg>`,
+
+bullmarket: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+  <rect width="200" height="200" fill="#f0fff4"/>
+  <polyline points="20,160 50,130 80,140 110,95 140,70 170,40" stroke="#16a34a" stroke-width="5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <polygon points="162,32 178,32 178,48" fill="#16a34a"/>
+  <circle cx="110" cy="95" r="6" fill="#16a34a"/>
+  <circle cx="140" cy="70" r="6" fill="#16a34a"/>
+  <line x1="20" y1="170" x2="180" y2="170" stroke="#888" stroke-width="1.5"/>
+  <line x1="20" y1="30" x2="20" y2="170" stroke="#888" stroke-width="1.5"/>
+  <text x="100" y="192" text-anchor="middle" font-size="11" fill="#16a34a" font-family="Arial" font-weight="700" letter-spacing="1">BULL MARKET</text>
+</svg>`,
+
+bearmarket: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+  <rect width="200" height="200" fill="#fff5f5"/>
+  <polyline points="20,40 50,70 80,55 110,100 140,125 170,160" stroke="#dc2626" stroke-width="5" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+  <polygon points="162,167 178,167 178,152" fill="#dc2626"/>
+  <circle cx="110" cy="100" r="6" fill="#dc2626"/>
+  <circle cx="140" cy="125" r="6" fill="#dc2626"/>
+  <line x1="20" y1="170" x2="180" y2="170" stroke="#888" stroke-width="1.5"/>
+  <line x1="20" y1="30" x2="20" y2="170" stroke="#888" stroke-width="1.5"/>
+  <text x="100" y="192" text-anchor="middle" font-size="11" fill="#dc2626" font-family="Arial" font-weight:"700" letter-spacing="1">BEAR MARKET</text>
+</svg>`,
+
+gdp: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+  <rect width="200" height="200" fill="white"/>
+  <rect x="30" y="130" width="22" height="40" fill="#4285F4"/>
+  <rect x="62" y="110" width="22" height="60" fill="#34A853"/>
+  <rect x="94" y="85" width="22" height="85" fill="#FBBC04"/>
+  <rect x="126" y="65" width="22" height="105" fill="#EA4335"/>
+  <rect x="158" y="45" width="22" height="125" fill="#8B5CF6"/>
+  <line x1="25" y1="170" x2="190" y2="170" stroke="#555" stroke-width="2"/>
+  <line x1="25" y1="30" x2="25" y2="170" stroke="#555" stroke-width="2"/>
+  <text x="100" y="192" text-anchor="middle" font-size="11" fill="#333" font-family="Arial" font-weight="700" letter-spacing="1">GDP GROWTH BAR</text>
+</svg>`,
+
+inflation: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+  <rect width="200" height="200" fill="white"/>
+  <text x="100" y="75" text-anchor="middle" font-size="52" fill="#ef4444" font-family="Arial" font-weight="900">₹↑</text>
+  <text x="100" y="120" text-anchor="middle" font-size="18" fill="#ef4444" font-family="Arial" font-weight="700">INFLATION</text>
+  <path d="M40 145 Q100 125 160 145" stroke="#ef4444" stroke-width="3" fill="none" stroke-dasharray="5,4"/>
+  <text x="100" y="172" text-anchor="middle" font-size="11" fill="#888" font-family="Arial">Price Rise Over Time</text>
+</svg>`,
+
+supplydemand: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+  <rect width="200" height="200" fill="white"/>
+  <line x1="20" y1="175" x2="185" y2="175" stroke="#555" stroke-width="2"/>
+  <line x1="20" y1="20" x2="20" y2="175" stroke="#555" stroke-width="2"/>
+  <line x1="30" y1="40" x2="175" y2="160" stroke="#2563eb" stroke-width="4" stroke-linecap="round"/>
+  <line x1="30" y1="160" x2="175" y2="40" stroke="#dc2626" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="102" cy="100" r="8" fill="#8B5CF6"/>
+  <text x="55" y="35" font-size="11" fill="#2563eb" font-family="Arial" font-weight="700">Supply</text>
+  <text x="140" y="35" font-size="11" fill="#dc2626" font-family="Arial" font-weight="700">Demand</text>
+  <text x="112" y="96" font-size="9" fill="#8B5CF6" font-family="Arial" font-weight="700">E</text>
+  <text x="100" y="192" text-anchor="middle" font-size="10" fill="#555" font-family="Arial" font-weight="600">SUPPLY–DEMAND CURVE</text>
+</svg>`,
+
+blockchain: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+  <rect width="200" height="200" fill="#0f172a"/>
+  <rect x="15" y="80" width="45" height="40" rx="5" fill="#1e40af" stroke="#3b82f6" stroke-width="1.5"/>
+  <rect x="77" y="80" width="45" height="40" rx="5" fill="#1e40af" stroke="#3b82f6" stroke-width="1.5"/>
+  <rect x="140" y="80" width="45" height="40" rx="5" fill="#1e40af" stroke="#3b82f6" stroke-width="1.5"/>
+  <line x1="60" y1="100" x2="77" y2="100" stroke="#60a5fa" stroke-width="3"/>
+  <line x1="122" y1="100" x2="140" y2="100" stroke="#60a5fa" stroke-width="3"/>
+  <polygon points="74,95 80,100 74,105" fill="#60a5fa"/>
+  <polygon points="137,95 143,100 137,105" fill="#60a5fa"/>
+  <text x="37" y="104" text-anchor="middle" font-size="7" fill="#93c5fd" font-family="Arial" font-weight="700">BLOCK</text>
+  <text x="100" y="104" text-anchor="middle" font-size="7" fill="#93c5fd" font-family="Arial" font-weight="700">BLOCK</text>
+  <text x="163" y="104" text-anchor="middle" font-size="7" fill="#93c5fd" font-family="Arial" font-weight="700">BLOCK</text>
+  <text x="100" y="155" text-anchor="middle" font-size="11" fill="#3b82f6" font-family="Arial" font-weight="700" letter-spacing="1">BLOCKCHAIN</text>
+</svg>`,
+
+cloudcomputing: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+  <rect width="200" height="200" fill="#e0f2fe"/>
+  <ellipse cx="100" cy="90" rx="60" ry="38" fill="white" stroke="#0284c7" stroke-width="3"/>
+  <circle cx="65" cy="105" r="25" fill="white" stroke="#0284c7" stroke-width="3"/>
+  <circle cx="135" cy="105" r="25" fill="white" stroke="#0284c7" stroke-width="3"/>
+  <circle cx="100" cy="115" r="30" fill="white" stroke="#0284c7" stroke-width="3"/>
+  <line x1="70" y1="130" x2="70" y2="155" stroke="#0284c7" stroke-width="3" stroke-dasharray="4,3"/>
+  <line x1="100" y1="140" x2="100" y2="165" stroke="#0284c7" stroke-width="3" stroke-dasharray="4,3"/>
+  <line x1="130" y1="130" x2="130" y2="155" stroke="#0284c7" stroke-width="3" stroke-dasharray="4,3"/>
+  <text x="100" y="188" text-anchor="middle" font-size="10" fill="#0284c7" font-family="Arial" font-weight="700" letter-spacing="1">CLOUD COMPUTING</text>
+</svg>`,
+
+osi: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+  <rect width="200" height="200" fill="white"/>
+  <rect x="30" y="18" width="140" height="22" rx="3" fill="#7c3aed"/>
+  <rect x="30" y="44" width="140" height="22" rx="3" fill="#2563eb"/>
+  <rect x="30" y="70" width="140" height="22" rx="3" fill="#0891b2"/>
+  <rect x="30" y="96" width="140" height="22" rx="3" fill="#059669"/>
+  <rect x="30" y="122" width="140" height="22" rx="3" fill="#d97706"/>
+  <rect x="30" y="148" width="140" height="22" rx="3" fill="#dc2626"/>
+  <rect x="30" y="174" width="140" height="22" rx="3" fill="#be185d"/>
+  <text x="100" y="33" text-anchor="middle" font-size="9" fill="white" font-family="Arial" font-weight="700">7 · Application</text>
+  <text x="100" y="59" text-anchor="middle" font-size="9" fill="white" font-family="Arial" font-weight="700">6 · Presentation</text>
+  <text x="100" y="85" text-anchor="middle" font-size="9" fill="white" font-family="Arial" font-weight="700">5 · Session</text>
+  <text x="100" y="111" text-anchor="middle" font-size="9" fill="white" font-family="Arial" font-weight="700">4 · Transport</text>
+  <text x="100" y="137" text-anchor="middle" font-size="9" fill="white" font-family="Arial" font-weight="700">3 · Network</text>
+  <text x="100" y="163" text-anchor="middle" font-size="9" fill="white" font-family="Arial" font-weight="700">2 · Data Link</text>
+  <text x="100" y="189" text-anchor="middle" font-size="9" fill="white" font-family="Arial" font-weight="700">1 · Physical</text>
+</svg>`,
+
+ipv4: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+  <rect width="200" height="200" fill="#1e1b4b"/>
+  <rect x="15" y="60" width="38" height="80" rx="4" fill="#4338ca"/>
+  <rect x="57" y="60" width="38" height="80" rx="4" fill="#4338ca"/>
+  <rect x="99" y="60" width="38" height="80" rx="4" fill="#4338ca"/>
+  <rect x="141" y="60" width="38" height="80" rx="4" fill="#4338ca"/>
+  <text x="34" y="106" text-anchor="middle" font-size="20" fill="white" font-family="Arial" font-weight="900">192</text>
+  <text x="76" y="106" text-anchor="middle" font-size="20" fill="white" font-family="Arial" font-weight="900">168</text>
+  <text x="118" y="106" text-anchor="middle" font-size="20" fill="white" font-family="Arial" font-weight="900">1</text>
+  <text x="160" y="106" text-anchor="middle" font-size="20" fill="white" font-family="Arial" font-weight="900">1</text>
+  <text x="52" y="152" font-size="12" fill="#818cf8" font-family="Arial" font-weight="700">·&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;·&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;·</text>
+  <text x="100" y="180" text-anchor="middle" font-size="11" fill="#818cf8" font-family="Arial" font-weight="700" letter-spacing="1">IPv4 ADDRESS</text>
+</svg>`,
+
+stockchart: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+  <rect width="200" height="200" fill="#0f172a"/>
+  <line x1="20" y1="175" x2="185" y2="175" stroke="#334155" stroke-width="1"/>
+  <line x1="20" y1="20" x2="20" y2="175" stroke="#334155" stroke-width="1"/>
+  <line x1="20" y1="140" x2="185" y2="140" stroke="#1e293b" stroke-width="1"/>
+  <line x1="20" y1="105" x2="185" y2="105" stroke="#1e293b" stroke-width="1"/>
+  <line x1="20" y1="70" x2="185" y2="70" stroke="#1e293b" stroke-width="1"/>
+  <rect x="35" y="120" width="10" height="40" fill="#ef4444"/>
+  <line x1="40" y1="115" x2="40" y2="165" stroke="#ef4444" stroke-width="1.5"/>
+  <rect x="60" y="100" width="10" height="25" fill="#22c55e"/>
+  <line x1="65" y1="95" x2="65" y2="130" stroke="#22c55e" stroke-width="1.5"/>
+  <rect x="85" y="85" width="10" height="30" fill="#22c55e"/>
+  <line x1="90" y1="80" x2="90" y2="120" stroke="#22c55e" stroke-width="1.5"/>
+  <rect x="110" y="105" width="10" height="20" fill="#ef4444"/>
+  <line x1="115" y1="100" x2="115" y2="130" stroke="#ef4444" stroke-width="1.5"/>
+  <rect x="135" y="65" width="10" height="45" fill="#22c55e"/>
+  <line x1="140" y1="60" x2="140" y2="115" stroke="#22c55e" stroke-width="1.5"/>
+  <rect x="160" y="50" width="10" height="30" fill="#22c55e"/>
+  <line x1="165" y1="45" x2="165" y2="85" stroke="#22c55e" stroke-width="1.5"/>
+  <text x="100" y="195" text-anchor="middle" font-size="9" fill="#64748b" font-family="Arial" font-weight="700" letter-spacing="1">CANDLESTICK CHART</text>
+</svg>`,
+
+ainetwork: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+  <rect width="200" height="200" fill="#0f0a1e"/>
+  <circle cx="100" cy="100" r="14" fill="#7c3aed"/>
+  <circle cx="40" cy="60" r="9" fill="#a78bfa"/>
+  <circle cx="160" cy="60" r="9" fill="#a78bfa"/>
+  <circle cx="40" cy="140" r="9" fill="#a78bfa"/>
+  <circle cx="160" cy="140" r="9" fill="#a78bfa"/>
+  <circle cx="100" cy="30" r="8" fill="#c4b5fd"/>
+  <circle cx="100" cy="170" r="8" fill="#c4b5fd"/>
+  <line x1="100" y1="100" x2="40" y2="60" stroke="#7c3aed" stroke-width="1.5" opacity="0.7"/>
+  <line x1="100" y1="100" x2="160" y2="60" stroke="#7c3aed" stroke-width="1.5" opacity="0.7"/>
+  <line x1="100" y1="100" x2="40" y2="140" stroke="#7c3aed" stroke-width="1.5" opacity="0.7"/>
+  <line x1="100" y1="100" x2="160" y2="140" stroke="#7c3aed" stroke-width="1.5" opacity="0.7"/>
+  <line x1="100" y1="100" x2="100" y2="30" stroke="#7c3aed" stroke-width="1.5" opacity="0.7"/>
+  <line x1="100" y1="100" x2="100" y2="170" stroke="#7c3aed" stroke-width="1.5" opacity="0.7"/>
+  <line x1="40" y1="60" x2="100" y2="30" stroke="#a78bfa" stroke-width="1" opacity="0.5"/>
+  <line x1="160" y1="60" x2="100" y2="30" stroke="#a78bfa" stroke-width="1" opacity="0.5"/>
+  <text x="100" y="193" text-anchor="middle" font-size="9" fill="#a78bfa" font-family="Arial" font-weight="700" letter-spacing="1">NEURAL NETWORK</text>
+</svg>`,
+
+rupee: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+  <rect width="200" height="200" fill="#fff7ed"/>
+  <text x="100" y="140" text-anchor="middle" font-size="100" fill="#ea580c" font-family="Arial" font-weight="700">₹</text>
+  <text x="100" y="180" text-anchor="middle" font-size="11" fill="#9a3412" font-family="Arial" font-weight="700" letter-spacing="2">INDIAN RUPEE</text>
+</svg>`,
+
+pie: `<svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+  <rect width="200" height="200" fill="white"/>
+  <path d="M100,100 L100,30 A70,70 0 0,1 160.6,65 Z" fill="#7c3aed"/>
+  <path d="M100,100 L160.6,65 A70,70 0 0,1 160.6,135 Z" fill="#e91e8c"/>
+  <path d="M100,100 L160.6,135 A70,70 0 0,1 65,156 Z" fill="#f59e0b"/>
+  <path d="M100,100 L65,156 A70,70 0 1,1 100,30 Z" fill="#22c55e"/>
+  <circle cx="100" cy="100" r="25" fill="white"/>
+  <text x="40" y="55" font-size="9" fill="#7c3aed" font-family="Arial" font-weight="700">25%</text>
+  <text x="148" y="85" font-size="9" fill="#e91e8c" font-family="Arial" font-weight="700">20%</text>
+  <text x="148" y="140" font-size="9" fill="#f59e0b" font-family="Arial" font-weight="700">18%</text>
+  <text x="35" y="145" font-size="9" fill="#22c55e" font-family="Arial" font-weight="700">37%</text>
+  <text x="100" y="183" text-anchor="middle" font-size="10" fill="#555" font-family="Arial" font-weight="700">MARKET SHARE PIE</text>
+</svg>`,
+
+};
+
+// ═══════════════════════════════════════════════════════════════════
+//  30 QUESTIONS
+// ═══════════════════════════════════════════════════════════════════
+const questions = [
+  { svgKey:'apple', category:'Company Logo', question:'Which company\'s logo was displayed in the image?', options:['Microsoft','Apple','Amazon','Google'], answer:1 },
+  { svgKey:'samsung', category:'Company Logo', question:'What colour was the background of the Samsung logo?', options:['Black','Red','Dark Blue','Green'], answer:2 },
+  { svgKey:'amazon', category:'Company Logo', question:'The arrow under "amazon" in the logo connects which two letters?', options:['A to Z','A to N','M to N','A to O'], answer:0 },
+  { svgKey:'honda', category:'Automobile Logo', question:'What letter was displayed prominently in the Honda logo?', options:['A','T','H','N'], answer:2 },
+  { svgKey:'tata', category:'Automobile Logo', question:'What colour was the background of the Tata logo?', options:['Red','Dark Blue','Black','Green'], answer:1 },
+  { svgKey:'audi', category:'Automobile Logo', question:'How many interlocking rings were in the Audi logo?', options:['3','5','4','6'], answer:2 },
+  { svgKey:'chatgpt', category:'AI Brand', question:'Which AI product\'s logo was shown in the image?', options:['Gemini','ChatGPT','Claude','Copilot'], answer:1 },
+  { svgKey:'claude', category:'AI Brand', question:'Which AI assistant\'s logo was displayed?', options:['ChatGPT','Gemini','Claude','Llama'], answer:2 },
+  { svgKey:'google', category:'Tech Logo', question:'Which letter in the Google logo was shown in YELLOW?', options:['G','o (first)','o (second)','l'], answer:2 },
+  { svgKey:'microsoft', category:'Tech Logo', question:'What colour was the BOTTOM-LEFT square in the Microsoft logo?', options:['Red','Green','Yellow','Blue'], answer:3 },
+  { svgKey:'intel', category:'Tech Brand', question:'The Intel logo appeared inside which shape?', options:['Rectangle','Circle','Ellipse / Oval','Diamond'], answer:2 },
+  { svgKey:'nvidia', category:'Tech Brand', question:'What colour was the NVIDIA logo symbol?', options:['Red','Blue','Green','Orange'], answer:2 },
+  { svgKey:'wifi', category:'Tech Symbol', question:'What technology symbol was shown in the image?', options:['Bluetooth','Wi-Fi Signal','NFC','USB'], answer:1 },
+  { svgKey:'usb', category:'Tech Symbol', question:'Which universal computer symbol was displayed?', options:['Bluetooth','Power symbol','USB symbol','Wi-Fi'], answer:2 },
+  { svgKey:'bluetooth', category:'Tech Symbol', question:'What symbol was shown formed by lines and angles?', options:['USB','NFC','Bluetooth','HDMI'], answer:2 },
+  { svgKey:'qrcode', category:'Tech Concept', question:'Which type of code/pattern was shown in the image?', options:['Barcode','QR Code','Binary Code','Hex Grid'], answer:1 },
+  { svgKey:'blockchain', category:'Tech Concept', question:'The connected rectangles in the image represented which technology concept?', options:['Cloud Storage','Blockchain','RAM slots','Pipeline'], answer:1 },
+  { svgKey:'cloudcomputing', category:'Tech Concept', question:'Which computing paradigm was illustrated in the image?', options:['Edge Computing','Quantum Computing','Cloud Computing','Grid Computing'], answer:2 },
+  { svgKey:'osi', category:'Computer Networks', question:'How many layers were shown in the OSI model diagram?', options:['5','6','7','8'], answer:2 },
+  { svgKey:'ipv4', category:'Computer Networks', question:'The address 192.168.1.1 shown represents which type of address?', options:['IPv6','MAC Address','IPv4','URL'], answer:2 },
+  { svgKey:'bullmarket', category:'Economics', question:'The upward-trending line graph represents which market condition?', options:['Bear Market','Recession','Bull Market','Stagflation'], answer:2 },
+  { svgKey:'bearmarket', category:'Economics', question:'The downward-trending graph in the image represents which economic condition?', options:['Bull Market','Bear Market','Inflation','GDP Growth'], answer:1 },
+  { svgKey:'gdp', category:'Economics', question:'The bar chart with increasing bars most likely represents which economic indicator?', options:['Inflation Rate','Unemployment','GDP Growth','Interest Rate'], answer:2 },
+  { svgKey:'inflation', category:'Economics', question:'What economic concept was illustrated using the ₹ symbol with an upward arrow?', options:['Deflation','Appreciation','Inflation','Exchange Rate'], answer:2 },
+  { svgKey:'supplydemand', category:'Economics', question:'The two crossing lines labelled "Supply" and "Demand" — what does their intersection point represent?', options:['Break-even','Market Equilibrium','Surplus','Shortage'], answer:1 },
+  { svgKey:'stockchart', category:'Finance', question:'The red and green vertical bars shown are called what type of chart?', options:['Line Chart','Area Chart','Candlestick Chart','Histogram'], answer:2 },
+  { svgKey:'ainetwork', category:'AI / ML', question:'The nodes and connecting lines shown represent which AI concept?', options:['Blockchain Network','Decision Tree','Neural Network','Cloud Mesh'], answer:2 },
+  { svgKey:'rupee', category:'Finance', question:'Which currency symbol was displayed in the image?', options:['Dollar $','Euro €','Indian Rupee ₹','Pound £'], answer:2 },
+  { svgKey:'pie', category:'Data Viz', question:'Which segment had the LARGEST share in the pie chart?', options:['Purple (25%)','Pink (20%)','Yellow (18%)','Green (37%)'], answer:3 },
+  { svgKey:'audi', category:'Automobile Logo', question:'The Audi logo\'s four rings represent which concept historically?', options:['4 car models','4 merged companies','4 car wheels','4 continents'], answer:1 },
+];
+
+// ═══════════════════════════════════════════════════════════════════
+//  GAME STATE & LOGIC
+// ═══════════════════════════════════════════════════════════════════
+const catClass = { 'Company Logo':'cat-logo','Automobile Logo':'cat-logo','AI Brand':'cat-ai','Tech Logo':'cat-tech','Tech Brand':'cat-tech','Tech Symbol':'cat-tech','Tech Concept':'cat-tech','Computer Networks':'cat-tech','Economics':'cat-econ','Finance':'cat-econ','Data Viz':'cat-econ','AI / ML':'cat-ai' };
+let state = { name:'',cls:'',roll:'',current:0,score:0,answers:[],timer:null,timeLeft:5 };
+
+function showScreen(id){ document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active')); document.getElementById(id).classList.add('active'); }
+
+function startGame(){
+  const n=document.getElementById('studentName').value.trim();
+  const c=document.getElementById('studentClass').value.trim();
+  const r=document.getElementById('studentRoll').value.trim();
+  if(!n||!c||!r){ alert('Please fill in all fields!'); return; }
+  state={name:n,cls:c,roll:r,current:0,score:0,answers:[],timer:null,timeLeft:5};
+  showScreen('countdownScreen');
+  let cd=3;
+  document.getElementById('countdownNum').textContent=cd;
+  const iv=setInterval(()=>{ cd--; if(cd>0) document.getElementById('countdownNum').textContent=cd; else { clearInterval(iv); showQuestion(); } },1000);
+}
+
+function showQuestion(){
+  showScreen('questionScreen');
+  const q=questions[state.current];
+  document.getElementById('progressBar').style.width=((state.current/30)*100)+'%';
+  document.getElementById('progressLabel').textContent=state.current+'/30';
+  document.getElementById('qNum').textContent='Q '+(state.current+1)+' of 30';
+  const catEl=document.getElementById('qCat');
+  catEl.textContent=q.category;
+  catEl.className='q-cat '+(catClass[q.category]||'cat-tech');
+  document.getElementById('imgSvgWrap').innerHTML=SVG[q.svgKey]||'';
+  const overlay=document.getElementById('imgOverlay');
+  overlay.style.display='flex';
+  document.getElementById('overlayText').textContent='What did you see?';
+  document.getElementById('mcqArea').style.display='none';
+  document.getElementById('feedbackBar').style.display='none';
+  document.getElementById('nextBtn').style.display='none';
+  // Show image for 3 seconds
+  overlay.style.display='none';
+  setTimeout(()=>{
+    overlay.style.display='flex';
+    document.getElementById('mcqArea').style.display='block';
+    renderMCQ(q);
+    startTimer();
+  },3000);
+}
+
+function renderMCQ(q){
+  document.getElementById('mcqQuestion').textContent=q.question;
+  const grid=document.getElementById('optionsGrid');
+  grid.innerHTML='';
+  q.options.forEach((opt,i)=>{
+    const btn=document.createElement('button');
+    btn.className='opt-btn';
+    btn.textContent=String.fromCharCode(65+i)+') '+opt;
+    btn.onclick=()=>selectAnswer(i);
+    grid.appendChild(btn);
+  });
+}
+
+function startTimer(){
+  state.timeLeft=5; updateTimer();
+  state.timer=setInterval(()=>{ state.timeLeft--; updateTimer(); if(state.timeLeft<=0){ clearInterval(state.timer); autoSubmit(); } },1000);
+}
+function updateTimer(){
+  const p=document.getElementById('timerPill');
+  p.textContent='⏱ '+state.timeLeft;
+  p.className='timer-pill '+(state.timeLeft<=2?'urgent':'normal');
+}
+function autoSubmit(){
+  const q=questions[state.current];
+  const btns=document.querySelectorAll('.opt-btn');
+  btns.forEach((b,i)=>{ b.disabled=true; if(i===q.answer) b.classList.add('correct'); });
+  state.answers.push({q:state.current,chosen:-1,correct:q.answer});
+  showFeedback(false,'⏰ Time up! Correct: '+q.options[q.answer]);
+  document.getElementById('nextBtn').style.display='block';
+}
+function selectAnswer(idx){
+  clearInterval(state.timer);
+  const q=questions[state.current];
+  const btns=document.querySelectorAll('.opt-btn');
+  btns.forEach(b=>b.disabled=true);
+  const ok=idx===q.answer;
+  btns[idx].classList.add(ok?'correct':'wrong');
+  if(!ok) btns[q.answer].classList.add('correct');
+  if(ok) state.score++;
+  state.answers.push({q:state.current,chosen:idx,correct:q.answer});
+  showFeedback(ok,ok?'✅ Correct! Well recalled!':'❌ Wrong! Correct: '+q.options[q.answer]);
+  document.getElementById('nextBtn').style.display='block';
+}
+function showFeedback(ok,msg){
+  const fb=document.getElementById('feedbackBar');
+  fb.textContent=msg; fb.className='feedback-bar '+(ok?'correct-fb':'wrong-fb'); fb.style.display='block';
+}
+function nextQuestion(){ state.current++; if(state.current>=30){ showResults(); return; } showQuestion(); }
+
+function showResults(){
+  showScreen('resultScreen');
+  const pct=Math.round((state.score/30)*100);
+  document.getElementById('scorePct').textContent=pct+'%';
+  document.getElementById('rCorrect').textContent=state.score;
+  document.getElementById('rWrong').textContent=30-state.score;
+  document.getElementById('rScore').textContent=state.score+'/30';
+  document.getElementById('studentInfo2').textContent=state.name+' · Class '+state.cls+' · Roll '+state.roll;
+  let rank,em;
+  if(pct>=95){rank='Memory Legend 🌟';em='🏆';}
+  else if(pct>=85){rank='Memory Master';em='🥇';}
+  else if(pct>=75){rank='Memory Expert';em='🥈';}
+  else if(pct>=60){rank='Memory Scholar';em='🥉';}
+  else if(pct>=40){rank='Memory Learner';em='📚';}
+  else{rank='Needs Practice';em='💪';}
+  document.getElementById('rankBadge').textContent=em+' '+rank;
+  drawRing(pct);
+  const mistakes=state.answers.filter(a=>a.chosen!==a.correct);
+  if(!mistakes.length){ document.getElementById('mistakeSection').style.display='none'; document.getElementById('perfectMsg').style.display='block'; }
+  else {
+    const list=document.getElementById('mistakesList'); list.innerHTML='';
+    mistakes.forEach(m=>{
+      const q=questions[m.q];
+      const chosen=m.chosen===-1?'No answer (time up)':q.options[m.chosen];
+      const d=document.createElement('div'); d.className='mistake-item';
+      d.innerHTML=`<div class="mistake-img-wrap">${SVG[q.svgKey]||''}</div>
+        <div class="mistake-details">
+          <div class="mistake-q">Q${m.q+1} [${q.category}]: ${q.question}</div>
+          <div class="mistake-ans">
+            <span class="tag your">Yours: ${chosen}</span>
+            <span class="tag right">Correct: ${q.options[q.answer]}</span>
+          </div>
+        </div>`;
+      list.appendChild(d);
+    });
+  }
+}
+
+function drawRing(pct){
+  const c=document.getElementById('ringCanvas');
+  const x=c.getContext('2d');
+  x.clearRect(0,0,140,140);
+  x.beginPath(); x.arc(70,70,56,0,Math.PI*2);
+  x.strokeStyle='#ede9fe'; x.lineWidth=14; x.stroke();
+  const g=x.createLinearGradient(0,0,140,140);
+  g.addColorStop(0,'#7c3aed'); g.addColorStop(1,'#e91e8c');
+  x.beginPath(); x.arc(70,70,56,-Math.PI/2,-Math.PI/2+(Math.PI*2*(pct/100)));
+  x.strokeStyle=g; x.lineWidth=14; x.lineCap='round'; x.stroke();
+}
+
+function printCertificate(){
+  const pct=Math.round((state.score/30)*100);
+  let rank;
+  if(pct>=95) rank='Memory Legend';
+  else if(pct>=85) rank='Memory Master';
+  else if(pct>=75) rank='Memory Expert';
+  else if(pct>=60) rank='Memory Scholar';
+  else if(pct>=40) rank='Memory Learner';
+  else rank='Needs Practice';
+  const today=new Date().toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'});
+  const w=window.open('','_blank','width=960,height=680');
+  w.document.write(`<!DOCTYPE html><html><head>
+  <link href="https://fonts.googleapis.com/css2?family=Quicksand:wght@400;700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+  <style>
+    @page{size:A4 landscape;margin:0}
+    *{margin:0;padding:0;box-sizing:border-box}
+    body{font-family:'Nunito',sans-serif;background:white;width:297mm;height:210mm;overflow:hidden}
+    .cert{width:297mm;height:210mm;position:relative;display:flex;align-items:center;justify-content:center;flex-direction:column;background:linear-gradient(135deg,#fce4f3 0%,#ede9fe 100%)}
+    .border-outer{position:absolute;inset:8mm;border:4px solid transparent;border-radius:16px;background:linear-gradient(white,white) padding-box,linear-gradient(135deg,#7c3aed,#e91e8c) border-box}
+    .border-inner{position:absolute;inset:12mm;border:1px solid rgba(124,58,237,0.2);border-radius:12px}
+    .content{position:relative;z-index:2;text-align:center;padding:10px 40px}
+    .brain{font-size:42px;margin-bottom:4px}
+    .issued{font-size:11px;color:#6b5f8a;letter-spacing:4px;text-transform:uppercase;margin-bottom:4px}
+    .title{font-family:'Quicksand',sans-serif;font-size:36px;font-weight:700;background:linear-gradient(135deg,#7c3aed,#e91e8c);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:8px}
+    .presented{font-size:13px;color:#6b5f8a;margin-bottom:6px}
+    .name{font-family:'Quicksand',sans-serif;font-size:34px;font-weight:700;color:#1e1b2e;border-bottom:2px solid #e91e8c;padding-bottom:3px;display:inline-block;margin-bottom:6px}
+    .sub{font-size:13px;color:#6b5f8a;margin-bottom:12px}
+    .scores{display:inline-flex;gap:24px;background:linear-gradient(135deg,#ede9fe,#fce4f3);border-radius:12px;padding:8px 28px;margin-bottom:10px;border:1px solid rgba(124,58,237,0.2)}
+    .si .v{font-size:22px;font-weight:800;color:#7c3aed;font-family:'Quicksand',sans-serif}
+    .si .l{font-size:10px;color:#6b5f8a}
+    .rank{display:inline-block;background:linear-gradient(135deg,#7c3aed,#e91e8c);color:white;padding:5px 22px;border-radius:99px;font-weight:700;font-size:14px;margin-bottom:14px}
+    .footer{display:flex;justify-content:space-around;width:100%;max-width:400px}
+    .sig .line{width:120px;border-top:1.5px solid #7c3aed;margin:4px auto 4px}
+    .sig .sn{font-family:'Quicksand',sans-serif;font-size:14px;font-weight:700;color:#7c3aed}
+    .sig .sr{font-size:10px;color:#6b5f8a}
+    .deco{position:absolute;width:70px;height:70px;border-radius:50%;background:linear-gradient(135deg,rgba(124,58,237,0.12),rgba(233,30,140,0.12))}
+    .tl{top:16mm;left:16mm}.tr{top:16mm;right:16mm}.bl{bottom:16mm;left:16mm}.br{bottom:16mm;right:16mm}
+  </style></head><body>
+  <div class="cert">
+    <div class="border-outer"></div><div class="border-inner"></div>
+    <div class="deco tl"></div><div class="deco tr"></div><div class="deco bl"></div><div class="deco br"></div>
+    <div class="content">
+      <div class="brain">🧠</div>
+      <div class="issued">Certificate of Achievement</div>
+      <div class="title">Visual Memory Challenge</div>
+      <div class="presented">This certificate is proudly awarded to</div>
+      <div class="name">${state.name}</div>
+      <div class="sub">Class ${state.cls} &nbsp;|&nbsp; Roll No. ${state.roll}</div>
+      <div class="scores">
+        <div class="si"><div class="v">${state.score}/30</div><div class="l">Score</div></div>
+        <div class="si"><div class="v">${pct}%</div><div class="l">Percentage</div></div>
+        <div class="si"><div class="v">${30-state.score}</div><div class="l">Wrong</div></div>
+      </div><br>
+      <div class="rank">🏅 ${rank}</div>
+      <div class="footer">
+        <div class="sig"><div class="line"></div><div class="sn">Ms. Sunitha</div><div class="sr">Computer Science Educator</div></div>
+        <div class="sig"><div class="line"></div><div class="sn">${today}</div><div class="sr">Date of Assessment</div></div>
+      </div>
+    </div>
+  </div>
+  <script>window.onload=()=>{window.print();window.close();}<\/script>
+  </body></html>`);
+  w.document.close();
+}
+
+function restartGame(){
+  state={name:'',cls:'',roll:'',current:0,score:0,answers:[],timer:null,timeLeft:5};
+  document.getElementById('studentName').value='';
+  document.getElementById('studentClass').value='';
+  document.getElementById('studentRoll').value='';
+  showScreen('regScreen');
+}
+</script>
+</body>
+</html>
